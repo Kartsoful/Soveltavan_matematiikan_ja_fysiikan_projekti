@@ -11,4 +11,4 @@ Käynnistä ohjelma paikallisesti komennolla:
 - streamlit run Projekti.py
 
 Vaihtoehtoisesti, suorita suoraan seuraava komento:
-- python -m streamlit run https://github.com/Kartsoful/Soveltavan_matematiikan_ja_fysiikan_projekti/blob/main/Projekti.py
+- streamlit run https://github.com/Kartsoful/Soveltavan_matematiikan_ja_fysiikan_projekti/blob/main/Projekti.py
