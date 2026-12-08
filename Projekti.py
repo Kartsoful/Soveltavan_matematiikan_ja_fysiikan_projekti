@@ -205,6 +205,11 @@ signal_filtered = filtered_signal(acc_df, acc_col='Linear Acceleration y (m/s^2)
 
 st.title("Projekti")
 
+st.write("Tässä projektissa analysoidaan kävely- ja juoksudataa, joka on kerätty älypuhelimen kiihtyvyysanturilla ja GPS:llä. \
+         Itse juoksulenkki kesti yhteensä noin 13 minuuttia, mutta odotin alussa 40 sekuntia ennen kuin aloitin juoksun. \
+         Vastaavasti lopusta on leikattu kaikki turha pois. \
+         Näin ollen analysoitava aikaväli on 40–685 s") 
+
 st.write("Askelmäärä suodattamalla on:", round(steps_crossing_zero))
 st.write("Askelmäärä fourier menetelmällä on:", round(steps_by_fourier))
 st.write("Mittaamalla kuljettu matka on:", round(distance/1000, 2), "km")
