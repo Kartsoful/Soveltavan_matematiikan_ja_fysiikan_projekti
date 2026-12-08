@@ -6,7 +6,7 @@ Projektissa analysoidaan kiihtyvyys- ja GPS-mittaustietoja Pythonilla. Mittausda
 ## Ohjelman suorittaminen
 Asenna ensin tarvittavat kirjastot:
 - py -m pip install streamlit pandas numpy folium streamlit-folium scipy
-- 
+
 Käynnistä ohjelma paikallisesti komennolla:
 - streamlit run Projekti.py
 
