@@ -6,6 +6,6 @@ Projektissa analysoidaan kiihtyvyys- ja GPS-mittaustietoja Pythonilla. Mittausda
 ## Ohjelman suorittaminen
 Käynnistä ohjelma komennolla:
 
-streamlit run sensor_data_module.py
-TAI suoraan komentoriviltä komennolla
-python -m streamlit run https://github.com/Kartsoful/Soveltavan_matematiikan_ja_fysiikan_projekti/blob/main/Projekti.py
+- streamlit run sensor_data_module.py
+- TAI suoraan komentoriviltä komennolla
+- python -m streamlit run https://github.com/Kartsoful/Soveltavan_matematiikan_ja_fysiikan_projekti/blob/main/Projekti.py
