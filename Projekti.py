@@ -21,11 +21,6 @@ def read_data(acc_path, location_path):
 
 def add_distance_velocity(df, lat_col='Latitude', lon_col='Longitude', time_col='Time (s)'):
 
-    """
-    Adds distance (meters) and velocity (m/s) columns to a DataFrame
-    using the Haversine formula.
-    """
-
     df = df.copy()
     df = df.sort_values(time_col)
     # Earth radius in meters
@@ -66,9 +61,7 @@ def butter_lowpass_filter(data, cutoff, fs, nyq, order):
 
 def step_count_by_zero_crossing(df, acc_col='acc', time_col='Time'):
 
-    """
-    Calculate steps by counting zero crossings in acceleration data
-    """
+    # Calculate steps by counting zero crossings in acceleration data
 
     T = np.max(df[time_col]) - np.min(df[time_col])
     n = len(df[time_col])
@@ -88,9 +81,6 @@ def step_count_by_zero_crossing(df, acc_col='acc', time_col='Time'):
     return steps
 
 def filtered_signal(df, acc_col='acc', time_col='Time'):
-    """
-    Apply a low-pass filter to the acceleration data.
-    """
     T = np.max(df[time_col] - np.min(df[time_col]))
     n = len(df[time_col])
     fs = n / T
@@ -120,12 +110,36 @@ def step_count_by_fourier(df, acc_col= 'acc', time_col = 'Time'):
     steps =  f_max*np.max(t) #Askelmäärä. Voi laskema myös np.max(t)/T
     return steps
 
+def teho_pektri(dt, f, N, x_min, x_max):
+    fourier = np.fft.fft(f, N)
+    psd = fourier * np.conj(fourier) / N
+    frequencies = np.fft.fftfreq(N, dt)
+    positive_frequencies = np.arange(1, np.floor(N / 2), dtype='int')
+
+    psd_data = pd.DataFrame({
+        "Frequency (Hz)": frequencies[positive_frequencies],
+        "PSD": psd[positive_frequencies].real,
+    })
+
+    visible_psd = psd_data[
+        (psd_data["Frequency (Hz)"] >= x_min)
+        & (psd_data["Frequency (Hz)"] <= x_max)
+    ]
+
+    st.line_chart(
+        visible_psd,
+        x="Frequency (Hz)",
+        y="PSD",
+        x_label="Taajuus (Hz)",
+        y_label="Tehospektri"
+    )
+
 def plot_filtered_signal(df):
 
     intervals = [
-        ("Slow walk", 100, 105),
-        ("Fast walk", 300, 305),
-        ("Run", 500, 505)
+        ("Slow walk", 100, 120),
+        ("Fast walk", 300, 320),
+        ("Run", 500, 520)
     ]
 
     for type, start, end in intervals:
@@ -138,6 +152,17 @@ def plot_filtered_signal(df):
             y_label="Acceleration y [m/s^2]",
             x_label="Time (s)",
         )
+
+def map_view(df, lat_col='Latitude', lon_col='Longitude'):
+    #Create a map where the center is at start_lat start_long and zoom level is defined
+    start_lat = df['Latitude'].mean()
+    start_long = df['Longitude'].mean()
+    map = folium.Map(location = [start_lat,start_long], zoom_start = 16)
+    #Draw the map
+    folium.PolyLine(df[['Latitude','Longitude']], color = 'blue', weight = 3.5, opacity = 1).add_to(map)
+
+    #Define map dimensions and show the map
+    st_map = st_folium(map, width=900, height=650)
 
 # Datan URLit
 acc_url = "https://raw.githubusercontent.com/Kartsoful/Soveltavan_matematiikan_ja_fysiikan_projekti/refs/heads/main/LinearAcceleration.csv"
@@ -189,3 +214,15 @@ st.write("Keskiaskeleen pituus on:", round(avg_step_length * 100), "cm")
 st.write("Alla kolme kuvaajaa, jotka esittävät suodatettua signaalia eri kävely- ja juoksuvaiheissa." \
 " Otannat on tehty aikaväleillä 100–105 s, 300–305 s ja 500–505 s. ")
 plot_filtered_signal(signal_filtered)
+
+st.subheader("Tehospektri")
+teho_pektri(
+    acc_df["Time (s)"].diff().median(),
+    acc_df["Linear Acceleration y (m/s^2)"],
+    len(acc_df),
+    x_min=0,
+    x_max=5
+)
+
+st.subheader("Karttanäkymä")
+map_view(location_df, lat_col='Latitude', lon_col='Longitude')
